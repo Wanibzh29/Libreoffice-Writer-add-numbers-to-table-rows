@@ -1,0 +1,42 @@
+Sub AjouterNumerosTableau()
+    Dim oDoc As Object, oSel As Object
+    Dim oTable As Object, oTableCursor As Object
+    Dim oCell As Object
+    Dim i As Long, nRows As Long, numAjoutes As Long
+
+    oDoc = ThisComponent
+    oSel = oDoc.CurrentController.getSelection()
+
+    numAjoutes = 0
+
+    ' Si la sélection est un tableau
+    If oSel.supportsService("com.sun.star.text.TextTable") Then
+        oTable = oSel
+    Else
+        ' Sinon, essayer d'obtenir le tableau via le curseur tableau
+        On Error Resume Next
+        oTableCursor = oDoc.CurrentController.getViewCursor()
+        oTable = oTableCursor.TextTable
+        On Error GoTo 0
+    End If
+
+    If oTable Is Nothing Then
+        MsgBox "Veuillez sélectionner un tableau ou placer le curseur dans un tableau.", 48, "Erreur"
+        Exit Sub
+    End If
+
+    nRows = oTable.Rows.Count
+
+    oCell = oTable.getCellByPosition(0, 0)
+    oCell.String = "Numéro de ligne"
+
+    For i = 1 To nRows - 1
+        oCell = oTable.getCellByPosition(0, i)
+        If oCell.String = "" Then
+            oCell.String = i & "."
+            numAjoutes = numAjoutes + 1
+        End If
+    Next i
+
+    MsgBox numAjoutes & " numéro(s) de ligne ajouté(s).", 64, "Numéros ajoutés"
+End Sub
